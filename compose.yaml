@@ -1,0 +1,44 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    ports:
+      - '3000:3000'
+    develop:
+      watch:
+        - action: sync
+          path: ./apps/backend/src
+          target: ./app/apps/backend/src
+          initial_sync: true
+
+        - action: rebuild
+          path: ./apps/backend/package.json
+
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: frontend
+    ports:
+      - '5173:5173'
+    environment:
+      - VITE_API_URL=http://backend:3000
+    depends_on:
+      - backend
+    develop:
+      watch:
+        - action: sync
+          path: ./apps/frontend/src
+          target: ./app/apps/frontend/src
+          initial_sync: true
+
+        - action: rebuild
+          path: ./apps/frontend/package.json
+
+        - action: rebuild
+          path: ./pnpm-lock.yaml
